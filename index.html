@@ -1,0 +1,571 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Venda IPHONE DF</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one narrow column of grouped fields, sticky total bar at the bottom like a cash register receipt */
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --fg:#151a22; --muted:#5d6675; --line:#dde2ea;
+  --accent:#1d4ed8; --accent-fg:#ffffff; --go:#15803d; --go-fg:#ffffff;
+  --warn:#b45309; --bad:#b91c1c; --soft:#e8eefc;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1319; --card:#181e27; --fg:#e8ecf2; --muted:#98a2b3; --line:#2a323e;
+  --accent:#6b93ff; --accent-fg:#0b1020; --go:#22a35a; --go-fg:#04140a;
+  --warn:#f0a43a; --bad:#f26b6b; --soft:#1d2840; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1319; --card:#181e27; --fg:#e8ecf2; --muted:#98a2b3; --line:#2a323e;
+  --accent:#6b93ff; --accent-fg:#0b1020; --go:#22a35a; --go-fg:#04140a;
+  --warn:#f0a43a; --bad:#f26b6b; --soft:#1d2840; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4}
+.wrap{max-width:560px;margin:0 auto;padding-block:16px 190px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:14px}
+header h1{font-family:var(--display);font-size:30px;margin:0;letter-spacing:.01em;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+section h2{font-family:var(--display);font-size:15px;text-transform:uppercase;letter-spacing:.08em;margin:0;color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:48px;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+input.mono{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.ids{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+.ids .t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.row>*{min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+input{font:inherit;font-size:17px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%;min-width:0}
+input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+input.money{font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;font:inherit;font-weight:600;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qlabel{font-size:13px;font-weight:600;color:var(--muted)}
+.dest{font-size:13px;color:var(--muted)}
+.dest b{color:var(--fg)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-variant-numeric:tabular-nums}
+.totals div{display:flex;flex-direction:column}
+.totals span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.totals b{font-family:var(--display);font-size:20px}
+.pos{color:var(--go)} .neg{color:var(--bad)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{font:inherit;font-weight:600;font-size:16px;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.btn.go{background:var(--go);color:var(--go-fg);border-color:var(--go)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:14px;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.msg.bad{color:var(--bad)} .msg.ok{color:var(--go)} .msg.warn{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.acItem{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+.acHead{display:flex;justify-content:space-between;align-items:center}
+.acHead .t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.link{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:var(--bad);cursor:pointer;padding:4px}
+.resumo{display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.resumo div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.resumo div span{color:var(--muted)}
+.resumo .big{font-weight:700;font-size:16px;border-top:1px solid var(--line);padding-top:6px}
+.resumo .sub{font-size:13px}
+.aviso{font-size:13px;color:var(--warn)}
+select{font:inherit;font-size:17px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%;min-width:0;min-height:48px}
+select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.leitor{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--accent);border-radius:10px;background:var(--soft)}
+.leitor label.btn{text-align:center;color:var(--fg)}
+.leitor-abrir{width:100%;border-color:var(--accent);color:var(--accent)}
+.leitor-status{font-size:14px}.leitor-status.ok{color:var(--go)}.leitor-status.bad{color:var(--bad)}
+input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--go) 35%,transparent)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Venda IPHONE DF</h1>
+    <p>Preencha a venda e mande no WhatsApp com os comprovantes. A nota do cliente é feita pela gerência.</p>
+  </header>
+
+
+  <section>
+    <h2>Venda</h2>
+    <div class="row">
+      <label>Data<input id="data" type="date"></label>
+      <label>Hora<input id="hora" type="time"></label>
+    </div>
+    <label>Vendedor<input id="vendedor" list="vendedores" autocomplete="off" placeholder="Seu nome"></label>
+    <datalist id="vendedores"><option value="MICHEL"><option value="SIDNEY"><option value="BB"></datalist>
+  </section>
+
+  <section>
+    <h2>Aparelho</h2>
+    <div id="leitorAp"></div>
+    <label>Aparelho vendido<span class="hint">modelo, capacidade e cor</span><input id="aparelho" autocomplete="off" placeholder="Ex.: 17 Pro Max 256 Verde"></label>
+    <div class="ids">
+      <div class="t">Identificação do aparelho vendido</div>
+      <label>Nº de série<input id="serie" class="mono" autocomplete="off" autocapitalize="characters" placeholder="Ex.: F2LXK1ABCD"></label>
+      <div class="row">
+        <label>IMEI 1<input id="imei1" class="mono" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 dígitos"></label>
+        <label>IMEI 2<input id="imei2" class="mono" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 dígitos"></label>
+      </div>
+      <label>Nº do modelo<input id="modelo" class="mono" autocomplete="off" autocapitalize="characters" placeholder="Ex.: MG7L4LL/A"></label>
+    </div>
+    <div class="row">
+      <label>Fornecedor do aparelho<select id="fornSel"></select></label>
+      <label id="custoBox">Custo do aparelho<span class="hint" id="custoHint"></span><input id="custo" class="money" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <label id="fornOutro" hidden>Nome do outro fornecedor<input id="fornecedor" autocomplete="off" autocapitalize="characters" placeholder="Digite o nome do fornecedor"></label>
+    <div id="pagoBox">
+      <div class="qlabel">Já foi pago ao fornecedor do aparelho?</div>
+      <div class="seg" data-name="pago"><button type="button" data-v="sim">Sim</button><button type="button" data-v="nao" aria-pressed="true">Não</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Acessórios</h2>
+    <div id="acList" class="stack"></div>
+    <button class="btn" id="addAc" type="button">+ Adicionar acessório</button>
+  </section>
+
+  <section>
+    <h2>Pagamento da venda</h2>
+    <div class="row">
+      <label>Pix<input id="pix" class="money" inputmode="decimal" placeholder="0,00"></label>
+      <label>Dinheiro<input id="dinheiro" class="money" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <div class="row">
+      <label>Cartão cobrado<span class="hint">valor passado na máquina</span><input id="cartaoTotal" class="money" inputmode="decimal" placeholder="0,00"></label>
+      <label>Cartão recebido<span class="hint">quanto caiu (líquido)</span><input id="cartaoCaiu" class="money" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <div class="dest" id="taxaInfo"></div>
+    <div class="seg" data-name="up"><button type="button" data-v="sim">Teve aparelho na troca</button><button type="button" data-v="nao" aria-pressed="true">Sem troca</button></div>
+    <div id="upBox" class="stack" hidden>
+      <div id="leitorUp"></div>
+      <div class="row">
+        <label>Aparelho recebido 1<input id="upAparelho" autocomplete="off" placeholder="Ex.: 13 Pro Max 128"></label>
+        <label>Valor do aparelho recebido<input id="upValor" class="money" inputmode="decimal" placeholder="0,00"></label>
+      </div>
+      <div class="ids">
+        <div class="t">Identificação do aparelho recebido</div>
+        <label>Nº de série<input id="upSerie" class="mono" autocomplete="off" autocapitalize="characters" placeholder="Ex.: F2LXK1ABCD"></label>
+        <div class="row">
+          <label>IMEI 1<input id="upImei1" class="mono" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 dígitos"></label>
+          <label>IMEI 2<input id="upImei2" class="mono" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 dígitos"></label>
+        </div>
+        <label>Nº do modelo<input id="upModelo" class="mono" autocomplete="off" autocapitalize="characters" placeholder="Ex.: MG7L4LL/A"></label>
+      </div>
+      <div id="trocaExtra" class="stack"></div>
+      <button class="btn" id="addTroca" type="button">+ Outro aparelho na troca</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Resumo da venda</h2>
+    <div class="resumo">
+      <div><span>Dinheiro que entrou</span><b id="rDinheiro">R$ 0,00</b></div>
+      <div class="sub"><span>Pix + cartão recebido + dinheiro</span><span id="rDinDet"></span></div>
+      <div><span>Aparelho recebido na troca</span><b id="rTroca">R$ 0,00</b></div>
+      <div class="big"><span>Total recebido</span><b id="rTotal">R$ 0,00</b></div>
+      <div><span>Custo do aparelho</span><b id="rCustoAp">R$ 0,00</b></div>
+      <div><span>Custo dos acessórios</span><b id="rCustoAc">R$ 0,00</b></div>
+      <div class="big"><span>Custo total</span><b id="rCusto">R$ 0,00</b></div>
+      <div class="big"><span>Lucro total</span><b id="rLucro">R$ 0,00</b></div>
+      <div class="sub"><span>Taxa do cartão (já descontada)</span><span id="rTaxa">R$ 0,00</span></div>
+      <div class="sub"><span>Aparelho saiu por</span><span id="rAp">R$ 0,00</span></div>
+    </div>
+    <div class="aviso" id="rAviso" hidden></div>
+  </section>
+
+  <section>
+    <h2>Dados do cliente</h2>
+    <label>Nome do cliente<input id="cliNome" autocomplete="off" autocapitalize="words" placeholder="Nome completo"></label>
+    <div class="row">
+      <label>CPF<input id="cliCpf" class="mono" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
+      <label>Telefone<input id="cliTel" class="mono" inputmode="tel" autocomplete="off" placeholder="(61) 90000-0000"></label>
+    </div>
+    <div>
+      <div class="qlabel">Garantia</div>
+      <div class="seg" data-name="gar"><button type="button" data-v="90 DIAS">90 dias</button><button type="button" data-v="6 MESES">6 meses</button><button type="button" data-v="1 ANO" aria-pressed="true">1 ano</button></div>
+    </div>
+    <label>Observações na nota <span class="hint">opcional</span><input id="cliObs" autocomplete="off" placeholder="Ex.: acompanha cabo e caixa"></label>
+    <button class="btn" id="nova" type="button">Começar nova venda</button>
+  </section>
+
+  <section id="envio" hidden>
+    <h2>Mandar a venda</h2>
+    <p id="envioTit" style="margin:0;font-size:14px"></p>
+    <a id="whats" class="btn go" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Mandar no WhatsApp do Luciano</a>
+    <button class="btn" id="copiar2" type="button">Copiar de novo</button>
+    <textarea id="textoVenda" readonly rows="6" style="font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%"></textarea>
+  </section>
+
+  <div id="msg" class="msg" hidden></div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="totals">
+      <div><span>Total recebido</span><b id="tVenda">R$ 0</b></div>
+      <div><span>Custo total</span><b id="tCusto">R$ 0</b></div>
+      <div><span>Lucro total</span><b id="tLucro">R$ 0</b></div>
+    </div>
+    <div id="barMsg" class="msg bad" hidden></div>
+    <div class="btns">
+      <button class="btn go" id="copiar" type="button" style="grid-column:1/-1">📲 Enviar venda no WhatsApp</button>
+      <a class="btn go" id="enviar" href="#" target="_blank" rel="noopener" hidden style="grid-column:1/-1;text-align:center;text-decoration:none">📲 Enviar venda no WhatsApp</a>
+      <button class="btn go" id="lancar" type="button" hidden>Lançar</button>
+    </div>
+  </div>
+</div>
+
+<script src="ocr/tesseract.min.js"></script>
+<script>
+const WHATS_DONO="5561998893366"; // WhatsApp do Luciano (IPHONE DF): a venda vai direto para ele
+const SHEET_ID=""; // app dos vendedores não grava em planilha
+const SERVER="Google Sheets";
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const $=id=>document.getElementById(id);
+const state={pago:"nao",up:"nao",gar:"1 ANO",dest:"auto"};
+let mcp=null, busy=false, lancado=false;
+
+function num(s){
+  s=String(s||"").trim().replace(/[R$\s]/g,"");
+  if(!s) return 0;
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(",",".");
+  else if(!/^\d+\.\d{1,2}$/.test(s)) s=s.replace(/\./g,"");
+  const n=parseFloat(s); return isFinite(n)?Math.round(n*100)/100:0;
+}
+const r2=n=>Math.round(n*100)/100;
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const brl2=n=>n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const R=n=>"R$ "+brl2(n);
+const dig=id=>$(id).value.replace(/\D/g,"");
+const up=s=>String(s||"").trim().toUpperCase();
+
+function now(){
+  const d=new Date(), p=x=>String(x).padStart(2,"0");
+  $("data").value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  $("hora").value=`${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function aba(){const [y,m,d]=($("data").value||"").split("-");if(!d)return null;return `${d}/${MESES[+m-1]}`}
+function destAuto(forn,pago){const f=up(forn);if(!f||f==="LOJA")return "Capital de giro";return pago==="sim"?"Pago":"Fornecedor a pagar"}
+/* acessório nunca vai para capital de giro: da LOJA = Pago; de fornecedor = Pago ou Fornecedor a pagar */
+function destAc(forn,pago){const f=up(forn);if(!f||f==="LOJA")return "Pago";return pago==="sim"?"Pago":"Fornecedor a pagar"}
+const ehLoja=()=>up($("fornecedor").value)==="LOJA";
+const VEND=$("lancar").hidden;
+function destino(){if(state.dest&&state.dest!=="auto")return state.dest;return destAuto($("fornecedor").value,state.pago)}
+
+/* ---------- Fornecedores cadastrados ---------- */
+const FORN=["LOJA","AMIR","ANA","ARABE","DBH","DR CELL","ELETRO DF","EMANUEL","FELICITY","GG","GIZELE","HEBERT","HÉRICA CAPAS","IMPORT CENTER BSB","JOINHA","JR","MANOEL","MISHOP","MOHAMAD","PHELIPE STORY","SUPERFAST","T-KING","TOUCH CEL","VENUCCE","WASHINGTON","ZION"];
+const chave=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const APELIDOS={FELCYT:"FELICITY",FELYCT:"FELICITY",FELICIT:"FELICITY",FELICITI:"FELICITY",MOHAMED:"MOHAMAD",MOHAMMAD:"MOHAMAD",MOHAMMED:"MOHAMAD",MOHAMADD62:"MOHAMAD",MANUEL:"MANOEL",MANOELL:"MANOEL",MISHOPP:"MISHOP",WASHITON:"WASHINGTON",WASHINTON:"WASHINGTON",WASHINGTOM:"WASHINGTON",TKING:"T-KING",TKINGS:"T-KING",ZIONCLEBER:"ZION",FAST:"SUPERFAST",SUPERFASTDISTRIBUIDORA:"SUPERFAST",HERICA:"HÉRICA CAPAS",HERICACAPASEPELICULAS:"HÉRICA CAPAS",IMPORTCENTER:"IMPORT CENTER BSB",GISELE:"GIZELE",JOINHAA:"JOINHA",ELETRODF:"ELETRO DF",DRCELL:"DR CELL",TOUCHCELL:"TOUCH CEL"};
+FORN.forEach(f=>{APELIDOS[chave(f)]=f});
+function canon(v){const k=chave(v);if(!k)return "";return APELIDOS[k]||String(v).trim().toUpperCase()}
+function ligarForn(sel,inp,box,inicial){
+  sel.innerHTML='<option value="">Escolha o fornecedor</option>'+FORN.map(f=>`<option value="${f}">${f}</option>`).join("")+'<option value="__OUTRO">OUTRO (não cadastrado)</option>';
+  const set=v=>{const c=canon(v);
+    if(!c){sel.value="";box.hidden=true;inp.value=""}
+    else if(FORN.includes(c)){sel.value=c;box.hidden=true;inp.value=c}
+    else{sel.value="__OUTRO";box.hidden=false;inp.value=c}};
+  sel.addEventListener("change",()=>{if(sel.value==="__OUTRO"){box.hidden=false;inp.value="";inp.focus()}else{box.hidden=true;inp.value=sel.value}render()});
+  inp.addEventListener("change",()=>{const c=canon(inp.value);if(FORN.includes(c))set(c);else inp.value=c;render()});
+  sel._set=set; set(inicial); return set;
+}
+
+/* ---------- Acessórios (lista) ---------- */
+function segHtml(name,opts,val){return `<div class="seg" data-name="${name}">`+opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===val}">${t}</button>`).join("")+"</div>"}
+function addAcessorio(a){
+  a=a||{}; const el=document.createElement("div"); el.className="acItem";
+  el.innerHTML=`<div class="acHead"><span class="t">Acessório</span><button type="button" class="link" data-rm>Remover</button></div>
+    <label>Produto<input data-k="p" autocomplete="off" placeholder="Ex.: capa + película"></label>
+    <div class="row">
+      <label>Valor de venda<span class="hint">vazio = brinde</span><input data-k="v" class="money" inputmode="decimal" placeholder="0,00"></label>
+      <label>Custo<input data-k="c" class="money" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <label>Fornecedor do acessório<select data-fs></select></label>
+    <label data-fo hidden>Nome do outro fornecedor<input data-k="f" autocomplete="off" autocapitalize="characters" placeholder="Digite o nome do fornecedor"></label>
+    <div data-pgbox><div class="qlabel">Já foi pago a esse fornecedor?</div>${segHtml("acpg",[["sim","Sim"],["nao","Não"]],a.pg==="sim"?"sim":"nao")}</div>
+    <div class="dest" data-dest></div>`;
+  ["p","v","c"].forEach(k=>{if(a[k]!==undefined&&a[k]!=="")el.querySelector(`[data-k="${k}"]`).value=a[k]});
+  ligarForn(el.querySelector("[data-fs]"),el.querySelector('[data-k="f"]'),el.querySelector("[data-fo]"),a.f||"LOJA");
+  el.dataset.pg=a.pg==="sim"?"sim":"nao";
+  el.querySelector("[data-rm]").addEventListener("click",()=>{el.remove();render()});
+  el.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.dataset.pg=b.dataset.v;
+    el.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));render()});
+  $("acList").appendChild(el); render(); return el;
+}
+function acessorios(){return [...document.querySelectorAll("#acList .acItem")].map(el=>{const g=k=>el.querySelector(`[data-k="${k}"]`).value;
+  return {el,p:g("p").trim(),v:num(g("v")),c:num(g("c")),f:g("f").trim(),pg:el.dataset.pg}})}
+$("addAc").addEventListener("click",()=>{const el=addAcessorio();el.querySelector('[data-k="p"]').focus()});
+
+/* ---------- Trocas extras (2º, 3º aparelho recebido) ---------- */
+function addTroca(t){
+  t=t||{}; const el=document.createElement("div"); el.className="acItem trItem";
+  el.innerHTML=`<div class="acHead"><span class="t">Outro aparelho recebido na troca</span><button type="button" class="link" data-rm>Remover</button></div>
+    <div class="row">
+      <label>Aparelho recebido<input data-k="a" autocomplete="off" placeholder="Ex.: 11 64GB"></label>
+      <label>Valor do aparelho recebido<input data-k="v" class="money" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <label>Nº de série<input data-k="s" class="mono" autocomplete="off" autocapitalize="characters" placeholder="Ex.: F2LXK1ABCD"></label>
+    <div class="row">
+      <label>IMEI 1<input data-k="i1" class="mono" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 dígitos"></label>
+      <label>IMEI 2<input data-k="i2" class="mono" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 dígitos"></label>
+    </div>
+    <label>Nº do modelo<input data-k="m" class="mono" autocomplete="off" autocapitalize="characters" placeholder="Ex.: MG7L4LL/A"></label>`;
+  el.insertBefore(Object.assign(document.createElement("div"),{className:"leitorBox"}),el.children[1]);
+  if(window.montarLeitor) montarLeitor(el.querySelector(".leitorBox"),()=>({aparelho:el.querySelector('[data-k="a"]'),serie:el.querySelector('[data-k="s"]'),imei1:el.querySelector('[data-k="i1"]'),imei2:el.querySelector('[data-k="i2"]'),modelo:el.querySelector('[data-k="m"]')}));
+  ["a","v","s","i1","i2","m"].forEach(k=>{if(t[k]!==undefined&&t[k]!=="")el.querySelector(`[data-k="${k}"]`).value=t[k]});
+  el.querySelector("[data-rm]").addEventListener("click",()=>{el.remove();render()});
+  $("trocaExtra").appendChild(el); render(); return el;
+}
+function trocasExtra(){return [...document.querySelectorAll("#trocaExtra .trItem")].map(el=>{const g=k=>el.querySelector(`[data-k="${k}"]`).value.trim();
+  return {a:g("a"),v:num(g("v")),s:g("s").toUpperCase(),i1:g("i1").replace(/\D/g,""),i2:g("i2").replace(/\D/g,""),m:g("m").toUpperCase()}}).filter(t=>t.a||t.v||t.s||t.i1||t.i2)}
+function nomesTroca(){if(state.up!=="sim")return "";return [up($("upAparelho").value)].concat(trocasExtra().map(t=>up(t.a))).filter(Boolean).join(" + ")}
+$("addTroca").addEventListener("click",()=>{const el=addTroca();el.querySelector('[data-k="a"]').focus()});
+
+/* ---------- Cálculo (regras confirmadas pelo dono) ----------
+   Dinheiro que entrou = Pix + Cartão recebido (líquido) + Dinheiro
+   Total recebido = Dinheiro que entrou + valor do aparelho recebido na troca
+   Custo total = custo do aparelho + custo dos acessórios
+   Lucro total = Total recebido − Custo total (a taxa do cartão reduz o lucro)
+   Planilha: acessórios pelo preço cheio, pagos primeiro com Pix e depois Dinheiro;
+   o restante, o cartão e a troca ficam na linha do aparelho (a taxa fica no aparelho). */
+function calc(){
+  const pix=num($("pix").value), din=num($("dinheiro").value), cob=num($("cartaoTotal").value), caiu=num($("cartaoCaiu").value);
+  const troca=state.up==="sim"?r2(num($("upValor").value)+trocasExtra().reduce((t,x)=>t+x.v,0)):0;
+  const custoAp=num($("custo").value);
+  const acs=acessorios().filter(a=>a.p||a.v||a.c);
+  const acV=r2(acs.reduce((t,a)=>t+a.v,0)), acC=r2(acs.reduce((t,a)=>t+a.c,0));
+  const dinEntrou=r2(pix+caiu+din), total=r2(dinEntrou+troca), custoT=r2(custoAp+acC), lucro=r2(total-custoT);
+  const taxa=r2(Math.max(0,cob-caiu)), cobrado=r2(pix+din+cob+troca);
+  // divisão para a planilha
+  let pool={pix,din,caiu,troca}; const linhasAc=[];
+  for(const a of acs){let falta=a.v; const parte={pix:0,din:0,caiu:0,troca:0};
+    for(const k of ["pix","din","caiu","troca"]){const t=Math.min(falta,pool[k]);parte[k]=r2(t);pool[k]=r2(pool[k]-t);falta=r2(falta-t);if(falta<=0)break}
+    linhasAc.push({...a,parte})}
+  const apParte={...pool}; const apVenda=r2(apParte.pix+apParte.din+apParte.caiu+apParte.troca);
+  return {pix,din,cob,caiu,troca,custoAp,acs,acV,acC,dinEntrou,total,custoT,lucro,taxa,cobrado,linhasAc,apParte,apVenda,lucroAp:r2(apVenda-custoAp)};
+}
+function render(){
+  const c=calc();
+  $("tVenda").textContent=brl(c.total); $("tCusto").textContent=brl(c.custoT);
+  const l=$("tLucro"); l.textContent=brl(c.lucro); l.className=c.lucro<0?"neg":c.lucro>0?"pos":"";
+  $("rDinheiro").textContent=R(c.dinEntrou); $("rDinDet").textContent=`${R(c.pix)} + ${R(c.caiu)} + ${R(c.din)}`;
+  $("rTroca").textContent=R(c.troca); $("rTotal").textContent=R(c.total);
+  $("rCustoAp").textContent=R(c.custoAp); $("rCustoAc").textContent=R(c.acC); $("rCusto").textContent=R(c.custoT);
+  const rl=$("rLucro"); rl.textContent=R(c.lucro); rl.className=c.lucro<0?"neg":c.lucro>0?"pos":"";
+  $("rTaxa").textContent=R(c.taxa); $("rAp").textContent=R(c.apVenda);
+  $("taxaInfo").textContent=c.cob?`Taxa do cartão: ${R(c.taxa)}${c.cob?" ("+brl2(c.cob?c.taxa/c.cob*100:0)+"%)":""}`:"";
+  const av=[]; if(c.cob&&!c.caiu) av.push("Falta preencher quanto caiu do cartão.");
+  if(c.caiu>c.cob&&c.cob) av.push("O cartão recebido está maior que o cobrado.");
+  if(c.acV>c.total) av.push("Os acessórios somam mais do que o cliente pagou.");
+  $("rAviso").hidden=!av.length; $("rAviso").textContent=av.join(" ");
+  $("upBox").hidden=state.up!=="sim";
+  const loja=ehLoja();
+  $("pagoBox").hidden=loja;
+  if(VEND){$("custoBox").hidden=loja; if(loja&&$("custo").value)$("custo").value="";}
+  else $("custoHint").textContent=loja?"aparelho da loja: opcional":"";
+  if(loja&&!c.custoAp){
+    if(VEND){["tCusto","tLucro","rCusto","rLucro"].forEach(id=>{$(id).textContent="—";$(id).className=""});$("rCustoAp").textContent="aparelho da loja"}
+    else{$("rCustoAp").textContent="em branco (loja)";const x=$("rAviso");x.hidden=false;x.textContent=(x.textContent?x.textContent+" ":"")+"Custo do aparelho da loja em branco: o lucro está sem esse custo."}
+  }
+  acessorios().forEach(a=>{a.el.querySelector("[data-pgbox]").hidden=!a.f||up(a.f)==="LOJA"});
+  if(typeof atualizarEnvio==="function") atualizarEnvio();
+}
+document.querySelectorAll(".seg[data-name]").forEach(g=>{if(g.closest(".acItem"))return;g.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; state[g.dataset.name]=b.dataset.v;
+  g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); render()})});
+function setSeg(k,v){state[k]=v;document.querySelectorAll(`.seg[data-name="${k}"]`).forEach(g=>{if(g.closest(".acItem"))return;g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false"))})}
+document.addEventListener("input",render);
+
+function show(text,kind){const m=$("msg");m.hidden=false;m.className="msg "+(kind||"");m.textContent=text;
+  const b=$("barMsg");b.hidden=false;b.className="msg "+(kind||"");b.textContent=text;clearTimeout(show.t);show.t=setTimeout(()=>{b.hidden=true},8000)}
+document.addEventListener("input",()=>{$("barMsg").hidden=true});
+
+function validar(){
+  const c=calc();
+  if(!$("vendedor").value.trim()) return "Coloque o nome do vendedor.";
+  if(!$("aparelho").value.trim()) return "Coloque qual aparelho foi vendido.";
+  if(!$("fornecedor").value.trim()) return $("fornSel").value==="__OUTRO"?"Digite o nome do fornecedor do aparelho.":"Escolha o fornecedor do aparelho.";
+  if(!c.custoAp&&!ehLoja()) return "Coloque o custo do aparelho.";
+  if(!c.total) return "Coloque como o cliente pagou (Pix, dinheiro, cartão ou troca).";
+  if(state.up==="sim"&&(!$("upAparelho").value.trim()||!num($("upValor").value))) return "Preencha o aparelho recebido na troca e o valor dele.";
+  if(state.up==="sim") for(const [i,t] of trocasExtra().entries()){if(!t.a||!t.v) return `Preencha o nome e o valor do ${i+2}º aparelho da troca.`;
+    for(const x of [t.i1,t.i2]) if(x&&x.length!==15) return `O IMEI do ${i+2}º aparelho da troca precisa ter 15 dígitos (tem ${x.length}).`}
+  if(c.cob&&!c.caiu) return "Preencha quanto caiu do cartão (cartão recebido).";
+  if(c.caiu>c.cob) return "O cartão recebido não pode ser maior que o cartão cobrado.";
+  for(const a of c.acs){if(!a.p) return "Coloque o nome do produto em cada acessório.";if(!a.v&&!a.c) return `Coloque o valor de venda ou o custo do acessório ${a.p}.`;if(!a.f) return `Escolha o fornecedor do acessório ${a.p}.`}
+  if(c.acV>c.total) return "Os acessórios somam mais do que o cliente pagou. Confira os valores.";
+  const imeis=["imei1","imei2"].concat(state.up==="sim"?["upImei1","upImei2"]:[]);
+  for(const id of imeis){const v=dig(id); if(v&&v.length!==15) return `O ${id.includes("up")?"IMEI do aparelho da troca":"IMEI"} precisa ter 15 dígitos (tem ${v.length}).`}
+  return null;
+}
+
+/* ---------- Código da venda (#VENDA#) ---------- */
+function codigo(){const o={s:{pago:state.pago,up:state.up,gar:state.gar,dest:state.dest},v:{},a:[]};
+  document.querySelectorAll(".wrap input[id]").forEach(i=>{if(i.value)o.v[i.id]=i.value});
+  acessorios().forEach(a=>{if(a.p||a.v)o.a.push({p:a.p,v:a.v,c:a.c,f:a.f,pg:a.pg})});
+  if(state.up==="sim"){const t=trocasExtra();if(t.length)o.t=t}
+  return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function limparAcessorios(){$("acList").innerHTML=""}
+function aplicarCodigo(txt){const m=String(txt).replace(/\s+/g,"").match(/#VENDA#([A-Za-z0-9+\/=]+)#FIM#/);if(!m)return false;
+  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return false}
+  const v=o.v||{}, s=o.s||{};
+  document.querySelectorAll(".wrap input[id]").forEach(i=>{i.value=v[i.id]||""});
+  $("fornSel")._set(v.fornecedor||(v.aparelho?"LOJA":""));
+  if(!v.cartaoCaiu&&v.cartaoTotal&&!s.ac) {} // código novo: campos já corretos
+  setSeg("pago",s.pago==="sim"?"sim":"nao"); setSeg("up",s.up==="sim"?"sim":"nao");
+  setSeg("gar",["90 DIAS","6 MESES","1 ANO"].includes(s.gar)?s.gar:"1 ANO"); setSeg("dest",s.dest||"auto");
+  limparAcessorios(); $("trocaExtra").innerHTML="";
+  (Array.isArray(o.t)?o.t:[]).forEach(t=>addTroca({a:t.a,v:t.v?brl2(num(t.v)):"",s:t.s,i1:t.i1,i2:t.i2,m:t.m}));
+  let lista=Array.isArray(o.a)?o.a:[];
+  if(!lista.length&&s.ac==="sim"&&(v.acProduto||v.acVenda)) lista=[{p:v.acProduto||"",v:v.acVenda||"",c:v.acCusto||"",f:"LOJA",pg:"nao"}]; // código antigo
+  lista.forEach(a=>addAcessorio({p:a.p,v:a.v?brl2(num(a.v)):"",c:a.c?brl2(num(a.c)):"",f:a.f,pg:a.pg}));
+  render();return true}
+
+function textoWhats(){
+  const c=calc(), [y,m,d]=($("data").value||"--").split("-");
+  const L=["🟢VENDA🟢","",`⚪️Dia : ${d}/${m}`,`⚪️Hora : ${$("hora").value}`,`✅Vendedor: ${$("vendedor").value.trim()}`,"",
+    "———— APARELHO ————",
+    `✅Aparelho : ${$("aparelho").value.trim()}`,
+    `🔢Nº série: ${up($("serie").value)||"-"}${$("modelo").value?" | Nº modelo: "+up($("modelo").value):""}`,`🔢IMEI 1: ${dig("imei1")||"-"}`,`🔢IMEI 2: ${dig("imei2")||"-"}`,
+    `✅Fornecedor: ${$("fornecedor").value.trim()||"LOJA"}`,
+    ehLoja()?`✅Custo : ${c.custoAp?brl2(c.custoAp):"aparelho da loja"}`:`✅Custo : ${brl2(c.custoAp)}`];
+  if(!ehLoja()) L.push(`✅Já foi pago ao fornecedor? : ${state.pago==="sim"?"sim":"não"}`);
+  if(c.acs.length){L.push("","———— ACESSÓRIOS ————");
+    c.acs.forEach((a,i)=>L.push(`${i+1}) ${a.p} — ${a.v?"venda "+brl2(a.v):"BRINDE (sem valor de venda)"} | custo ${brl2(a.c)} | fornecedor ${a.f||"LOJA"}${up(a.f||"LOJA")==="LOJA"?"":" | pago? "+(a.pg==="sim"?"sim":"não")}`))}
+  L.push("","———— PAGAMENTO ————",`✅Pix : ${brl2(c.pix)}`,`✅Dinheiro : ${brl2(c.din)}`,
+    `✅💳Cartão cobrado : ${brl2(c.cob)}`,`✅💳Cartão recebido (caiu) : ${brl2(c.caiu)}`+(c.taxa?` (taxa ${brl2(c.taxa)})`:""));
+  if(state.up==="sim"){const ex=trocasExtra();
+    L.push(`🔄Troca${ex.length?" 1":""}: ${$("upAparelho").value.trim()} — ${brl2(num($("upValor").value))}`,`   Nº série: ${up($("upSerie").value)||"-"} | IMEI 1: ${dig("upImei1")||"-"} | IMEI 2: ${dig("upImei2")||"-"}`);
+    ex.forEach((t,i)=>L.push(`🔄Troca ${i+2}: ${t.a} — ${brl2(t.v)}`,`   Nº série: ${t.s||"-"} | IMEI 1: ${t.i1||"-"} | IMEI 2: ${t.i2||"-"}`));
+    if(ex.length) L.push(`🔄Total da troca: ${brl2(c.troca)}`)}
+  L.push("","———— RESUMO ————",`💵Dinheiro que entrou: ${brl2(c.dinEntrou)}`,`🔄Aparelho na troca: ${brl2(c.troca)}`,
+    `🟰Total recebido: ${brl2(c.total)}`);
+  if(!(ehLoja()&&!c.custoAp)) L.push(`📦Custo total: ${brl2(c.custoT)}`,`💰LUCRO TOTAL: ${brl2(c.lucro)}`);
+  else L.push("📦Custo e lucro: aparelho da loja, a gerência completa o custo");
+  if($("cliNome").value.trim()) L.push("",`👤Cliente: ${$("cliNome").value.trim()}`,`CPF: ${$("cliCpf").value||"-"} | Tel: ${$("cliTel").value||"-"}`,`Garantia: ${state.gar}`);
+  L.push("","📎 Comprovantes abaixo 👇");
+  return L.join("\n");
+}
+
+/* Copiar: no Android dentro do app o navigator.clipboard às vezes é bloqueado; então tenta primeiro o jeito antigo (execCommand),
+   que funciona no próprio toque, e depois o novo. */
+function copiarTexto(t){
+  let ok=false;
+  try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand("copy");ta.remove()}catch(e){}
+  if(!ok){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>{});ok=true}}catch(e){}}
+  return ok;
+}
+/* o botão do WhatsApp é um link normal: dentro do Claude é o próprio Claude que abre o link (window.open é bloqueado lá) */
+$("copiar2").addEventListener("click",()=>{const ta=$("textoVenda");const ok=copiarTexto(ta.value);ta.focus();ta.select();
+  $("envioTit").textContent=ok?"Copiado de novo! Cole no WhatsApp do Luciano.":"Segure o texto abaixo, toque em Selecionar tudo e Copiar."});
+/* Dentro do Claude, o toque num link é tratado pelo próprio Claude (o código do app não roda no toque).
+   Por isso o link do WhatsApp fica sempre pronto: com a venda completa aparece o botão-link (abre o WhatsApp com a mensagem);
+   faltando dado, aparece o botão comum, que mostra o que falta. */
+function atualizarEnvio(){
+  let err=null;try{err=validar()}catch(e){err="?"}
+  const a=$("enviar"),b=$("copiar");
+  if(!err){const t=textoWhats(),link="https://wa.me/"+WHATS_DONO+"?text="+encodeURIComponent(t);a.href=link;$("whats").href=link;$("textoVenda").value=t}
+  a.hidden=!!err; b.hidden=!err;
+}
+$("enviar").addEventListener("click",()=>{try{copiarTexto($("textoVenda").value)}catch(e){}});
+$("copiar").addEventListener("click",e=>{
+  const err=validar(); if(err){return show(err,"bad")}
+  $("barMsg").hidden=true;
+  const t=textoWhats();
+  const ok=copiarTexto(t);
+  const box=$("envio");box.hidden=false;
+  $("whats").href="https://wa.me/"+WHATS_DONO+"?text="+encodeURIComponent(t);
+  $("textoVenda").value=t;
+  $("envioTit").textContent=ok?"Venda copiada! Toque no botão verde para abrir o WhatsApp do Luciano e mande os comprovantes junto.":"Use o botão verde abaixo para abrir o WhatsApp com a mensagem pronta. Ou segure o texto, toque em Selecionar tudo e Copiar.";
+  if(!ok){const ta=$("textoVenda");setTimeout(()=>{ta.focus();ta.select()},300)}
+  box.scrollIntoView({block:"start",behavior:"smooth"});
+});
+
+/* ---------- Linhas para a planilha (colunas A..N; K e M ficam com a fórmula) ---------- */
+function linhasPlanilha(){
+  const c=calc(), vend=up($("vendedor").value), forn=up($("fornecedor").value)||"LOJA", p=c.apParte;
+  const linhas=[{tipo:"aparelho",vals:[up($("aparelho").value),forn,c.custoAp||"",p.pix||"",p.caiu||"",p.din||"",p.troca||"",p.troca?nomesTroca():"",c.apVenda,c.custoAp||"",null,vend,null,destino()]}];
+  c.linhasAc.forEach(a=>{const q=a.parte;linhas.push({tipo:"acessorio",nome:a.p,vals:["ACESSÓRIO: "+up(a.p),up(a.f)||"LOJA",a.c,q.pix||"",q.caiu||"",q.din||"",q.troca||"",q.troca?nomesTroca():"",a.v,a.c,null,vend,null,destAc(a.f,a.pg)]})});
+  return linhas;
+}
+function registrosImei(){
+  const vend=up($("vendedor").value), [y,m,d]=$("data").value.split("-"), dataBR=`${d}/${m}/${y}`, hora=$("hora").value;
+  const cli=[up($("cliNome").value),$("cliCpf").value].filter(Boolean).join(" - ");
+  const regs=[[dataBR,hora,"SAIU (venda)",up($("aparelho").value),up($("serie").value),dig("imei1"),dig("imei2"),vend,up($("fornecedor").value)||"LOJA",cli,up($("modelo").value)]];
+  if(state.up==="sim"){regs.push([dataBR,hora,"ENTROU (upgrade)",up($("upAparelho").value),up($("upSerie").value),dig("upImei1"),dig("upImei2"),vend,"CLIENTE",cli,up($("upModelo").value)]);
+    trocasExtra().forEach(t=>regs.push([dataBR,hora,"ENTROU (upgrade)",up(t.a),t.s,t.i1,t.i2,vend,"CLIENTE",cli,t.m]))}
+  return regs.filter(r=>r[4]||r[5]||r[6]||r[10]);
+}
+
+function erroTexto(e){
+  switch(e&&e.code){
+    case "server_not_connected": return "O Google Sheets não está conectado nesta conta. Conecte em Configurações → Conectores do Claude, ou use Copiar p/ WhatsApp.";
+    case "needs_reauth": return "A conexão com o Google Sheets expirou. Reconecte em Configurações → Conectores do Claude.";
+    case "not_in_manifest": case "approval_required": case "consent_required": return "É preciso permitir o acesso à planilha. Toque em Lançar de novo e aceite o pedido de permissão.";
+    case "tool_error": return `Não achei a aba "${aba()}" na planilha, ou não há permissão de edição. Crie a aba do dia e tente de novo.`;
+    case "server_unavailable": case "upstream_error": return "A planilha não respondeu. A venda pode ter sido lançada: confira a planilha antes de tentar de novo.";
+    default: return "Não foi possível lançar. Use Copiar p/ WhatsApp por enquanto.";
+  }
+}
+
+async function lancar(){
+  if(busy) return;
+  const err=validar(); if(err) return show(err,"bad");
+  if(!mcp) return show("Esta tela não está ligada à planilha. Abra a Lançar Venda pelo app do Claude, logado na sua conta (menu lateral → Lançar Venda). Pelo atalho na tela de início, pelo navegador ou em outra conta, o lançamento não funciona.","warn");
+  const tab=aba(); const q=`'${tab}'`;
+  busy=true; $("lancar").disabled=true; $("lancar").textContent="Lançando…";
+  try{
+    const r=await mcp.callTool(SERVER,"get_values",{spreadsheetId:SHEET_ID,range:`${q}!A3:A22`},{cache:false});
+    const vals=(r.payload&&r.payload.values)||[];
+    const livres=[]; for(let i=0;i<20;i++){const v=vals[i]&&vals[i][0]; if(v===undefined||String(v).trim()==="") livres.push(3+i)}
+    const linhas=linhasPlanilha();
+    if(livres.length<linhas.length) throw {code:"cheia"};
+    const feitas=[];
+    for(let i=0;i<linhas.length;i++){const ln=livres[i];
+      await mcp.callTool(SERVER,"update_values",{spreadsheetId:SHEET_ID,range:`${q}!A${ln}:N${ln}`,values:[linhas[i].vals]});
+      feitas.push(ln)}
+    let txt=`Venda lançada na aba ${tab}: aparelho na linha ${feitas[0]}`+(feitas.length>1?`, acessórios nas linhas ${feitas.slice(1).join(", ")}`:"")+".";
+    const regs=registrosImei();
+    if(regs.length){try{await mcp.callTool(SERVER,"append_values",{spreadsheetId:SHEET_ID,range:"IMEI!A1",values:regs});txt+=" Série e IMEI salvos na aba IMEI."}
+      catch(e){txt+=" Atenção: a venda entrou, mas a série/IMEI não foi salva na aba IMEI. Anote à mão."}}
+    show(txt+" Agora mande os comprovantes no WhatsApp.","ok");
+    lancado=true; $("lancar").textContent="Já lançada";
+  }catch(e){
+    if(e&&e.code==="cheia") show(`A aba ${tab} não tem linhas livres suficientes (3 a 22). Lance na planilha à mão.`,"bad");
+    else show(erroTexto(e),"bad");
+  }finally{busy=false;if(!lancado){$("lancar").disabled=false;$("lancar").textContent="Lançar na planilha"}}
+}
+$("lancar").addEventListener("click",lancar);
+
+$("nova").addEventListener("click",()=>{
+  document.querySelectorAll(".wrap input").forEach(i=>{if(i.id!=="vendedor") i.value=""});
+  setSeg("pago","nao");setSeg("up","nao");setSeg("dest","auto");setSeg("gar","1 ANO");limparAcessorios();$("trocaExtra").innerHTML="";$("fornSel")._set("");
+  lancado=false;$("lancar").disabled=false;$("lancar").textContent="Lançar na planilha";$("msg").hidden=true;$("envio").hidden=true;
+  now();render();window.scrollTo({top:0});
+});
+
+function maskCpf(v){v=v.replace(/\D/g,"").slice(0,11);return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
+function maskTel(v){v=v.replace(/\D/g,"").slice(0,11);if(v.length<=2)return v.length?"("+v:"";if(v.length<=6)return `(${v.slice(0,2)}) ${v.slice(2)}`;if(v.length<=10)return `(${v.slice(0,2)}) ${v.slice(2,6)}-${v.slice(6)}`;return `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`}
+$("cliCpf").addEventListener("input",e=>e.target.value=maskCpf(e.target.value));
+$("cliTel").addEventListener("input",e=>e.target.value=maskTel(e.target.value));
+
+try{const v=localStorage.getItem("vendedor"); if(v) $("vendedor").value=v}catch(e){}
+$("vendedor").addEventListener("change",()=>{try{localStorage.setItem("vendedor",$("vendedor").value.trim())}catch(e){}});
+ligarForn($("fornSel"),$("fornecedor"),$("fornOutro"),"");
+now(); render();
+
+</script>
+<script src="leitor.js"></script>
+<script>
+if(window.montarLeitor){
+  montarLeitor($("leitorAp"),()=>({aparelho:$("aparelho"),serie:$("serie"),imei1:$("imei1"),imei2:$("imei2"),modelo:$("modelo")}));
+  montarLeitor($("leitorUp"),()=>({aparelho:$("upAparelho"),serie:$("upSerie"),imei1:$("upImei1"),imei2:$("upImei2"),modelo:$("upModelo")}));
+}
+</script>
+</body></html>
