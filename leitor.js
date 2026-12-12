@@ -56,45 +56,38 @@ function preparar(src,graus,inverter,simples){
   x.putImageData(d,0,0);return c;
 }
 
-/* ---------- leitura com IA (Claude) ----------
-   Usa a conta do Claude de quem está com o app aberto. Sem conta/sem permissão: cai no leitor do próprio celular. */
-const iaP=(window.claude&&window.claude.use)?window.claude.use("sample").then(s=>s||null).catch(()=>null):Promise.resolve(null);
-let iaNegada=false;
-async function fotoParaIA(img,lim){
-  let max=1800,q=.85,blob=null;
-  for(let t=0;t<4;t++){const c=paraCanvas(img,max);blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",q));
-    if(!lim.maxBytes||blob.size<=lim.maxBytes*.95)break;max=Math.round(max*.75);q=.75}
-  return blob;
+/* ---------- leitura com IA (Google Gemini) ----------
+   A foto vai para o script "Leitor Venda IPHONE DF" (Apps Script na conta do Luciano), que pede à IA do Google para ler
+   modelo, capacidade, cor, série, nº do modelo e IMEI 1/2. Funciona para qualquer pessoa, sem login.
+   Se a internet ou o script falharem, o app usa o leitor do próprio celular (abaixo). */
+const IA_URL="https://script.google.com/macros/s/AKfycbxo0kY8PV5kDR0iFf5ucxj2aIAbZE62yJKretrtdKVXr1OlGYDfe8uNOB-kZW08uhFDug/exec";
+const IA_SENHA="iphonedf-venda-2026";
+async function fotoParaIA(img){
+  let max=1600,q=.85,blob=null;
+  for(let t=0;t<3;t++){const c=paraCanvas(img,max);blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",q));if(blob.size<=3.5e6)break;max=Math.round(max*.75);q=.75}
+  const b=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+  return btoa(s);
 }
-const PROMPT_IA=`Você lê etiquetas e telas de celulares para uma loja. As fotos podem ser: tela Ajustes > Geral > Sobre do iPhone (parte de cima ou de baixo), tela do *#06#, tela "Sobre o telefone" do Android, ou a etiqueta da caixa do aparelho (iPhone, Xiaomi/POCO/Redmi, Samsung, Motorola etc.).
-Junte o que aparecer em TODAS as fotos e responda SÓ com um JSON neste formato:
-{"marca":"","modelo":"","capacidade":"","cor":"","serie":"","nModelo":"","imei1":"","imei2":""}
-Regras:
-- modelo: nome comercial, ex.: "iPhone 15 Pro Max", "POCO C85", "Galaxy A15". Sem capacidade nem cor.
-- capacidade: armazenamento (ROM), ex.: "256GB" ou "1TB". Nunca a RAM.
-- cor: só se estiver escrita (ex.: "Black", "Preto"); senão "".
-- serie: número de série (Série / Serial / SN / S/N), exatamente como escrito.
-- nModelo: número do modelo (ex.: "MU773LL/A", "25078PC3EG", "SM-A155M").
-- imei1 e imei2: só os 15 dígitos, sem espaços. IMEI 1 = rótulo "IMEI" ou "IMEI1"; IMEI 2 = "IMEI2". Ignore EID, ICCID e MEID.
-- Copie cada caractere com cuidado. Se algum caractere estiver ilegível, deixe o campo "". Nunca invente nem complete números.`;
+async function pedirIA(fotos,cuidadoso){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),90000);
+  try{const r=await fetch(IA_URL,{method:"POST",body:JSON.stringify({senha:IA_SENHA,fotos,cuidadoso:!!cuidadoso}),signal:ctl.signal,redirect:"follow"});
+    const j=await r.json(); if(j.erro) throw new Error(j.erro); return j.dados||{};}
+  finally{clearTimeout(t)}
+}
 async function lerComIA(files,status){
-  if(iaNegada) return null;
-  const s=await iaP; if(!s) return null;
-  const lim=await s.limits().catch(()=>null); if(!lim||!lim.images) return null;
-  const imgs=[];
-  for(const f of files.slice(0,lim.images.maxCount||4)){const im=await carregarImagem(f);imgs.push(await fotoParaIA(im,lim.images));if(im.close)im.close()}
-  const pedir=async tier=>{status(tier==="quick"?"Lendo com IA…":"Conferindo com IA…");return s.json(PROMPT_IA,{images:imgs,modelTier:tier})};
-  let j;
-  try{j=await pedir("quick")}catch(e){if(e&&e.code==="not_granted")iaNegada=true;return null}
+  const fotos=[];
+  for(const f of files.slice(0,4)){const im=await carregarImagem(f);fotos.push(await fotoParaIA(im));if(im.close)im.close()}
+  status("Lendo com IA…");
   const ok15=v=>/^\d{15}$/.test(v||"")&&luhn(v);
   const limpa=o=>{o=o&&typeof o==="object"?o:{};const d=v=>String(v||"").replace(/\D/g,"");
     return {marca:String(o.marca||"").trim(),modelo:String(o.modelo||"").trim(),cap:String(o.capacidade||"").toUpperCase().replace(/\s+/g,""),cor:String(o.cor||"").trim(),
       serie:String(o.serie||"").toUpperCase().replace(/^(S\/?N|SERIAL|S[EÉ]RIE)[:\s]*/,"").replace(/\s+/g,""),nModelo:String(o.nModelo||"").toUpperCase().replace(/\s+/g,""),imei1:d(o.imei1),imei2:d(o.imei2)}};
-  let r=limpa(j);
+  let r=limpa(await pedirIA(fotos,false));
   // IMEI que não fecha a conta (Luhn): pede de novo com a IA mais cuidadosa
-  if((r.imei1&&!ok15(r.imei1))||(r.imei2&&!ok15(r.imei2))){try{const r2=limpa(await pedir("default"));["imei1","imei2"].forEach(k=>{if(ok15(r2[k]))r[k]=r2[k]});["serie","nModelo","modelo","cap"].forEach(k=>{if(!r[k]&&r2[k])r[k]=r2[k]})}catch(e){}}
+  if((r.imei1&&!ok15(r.imei1))||(r.imei2&&!ok15(r.imei2))){status("Conferindo com IA…");
+    try{const r2=limpa(await pedirIA(fotos,true));["imei1","imei2"].forEach(k=>{if(ok15(r2[k]))r[k]=r2[k]});["serie","nModelo","modelo","cap"].forEach(k=>{if(!r[k]&&r2[k])r[k]=r2[k]})}catch(e){}}
   const out={votos:{},baixo:!!(r.imei1||r.imei2),errado:0,ia:true};
-  let nome=r.modelo; if(nome&&r.marca&&!new RegExp(r.marca,"i").test(nome)&&!/^iphone/i.test(nome)) nome=r.marca+" "+nome;
+  let nome=r.modelo; if(nome&&r.marca&&!new RegExp(r.marca.replace(/[^\w ]/g,""),"i").test(nome)&&!/^iphone/i.test(nome)&&!/^apple$/i.test(r.marca)) nome=r.marca+" "+nome;
   if(/^iphone/i.test(nome)){const n=normNome(nome);if(n)nome=n}
   if(nome){out.modelo=nome;out.cor=r.cor;out.votos.modelo=3}
   if(/^\d+(GB|TB)$/.test(r.cap)){out.cap=r.cap;out.votos.cap=3}
@@ -267,7 +260,7 @@ function montarLeitor(box,alvo){
   const id="l"+Math.random().toString(36).slice(2,8);
   box.innerHTML=`<button type="button" class="btn leitor-abrir">📷 Ler aparelho</button>
     <div class="leitor" hidden style="position:relative">
-      <div class="hint">No aparelho: <b>Ajustes → Geral → Sobre</b>. Tire foto da <b>parte de cima</b> e depois role e tire da <b>parte de baixo</b> (IMEI). Pode ser de qualquer distância, só não deixe reflexo em cima dos números.<br>Se o IMEI não sair: disque <b>*#06#</b> no aparelho e tire foto dessa tela.</div>
+      <div class="hint">Tire foto da <b>etiqueta da caixa</b>, ou da tela <b>Ajustes → Geral → Sobre</b> (parte de cima e depois a de baixo, com o IMEI), ou da tela do <b>*#06#</b>. A leitura é feita por IA e preenche tudo sozinha.</div>
       <div class="leitor-lista"></div>
       <label class="btn leitor-cam" for="${id}c">📷 Tirar foto – parte de cima</label>
       <label class="btn" for="${id}i">Importar fotos (prints ou fotos)</label>
