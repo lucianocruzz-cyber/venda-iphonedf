@@ -21,7 +21,7 @@
   --warn:#f0a43a; --bad:#f26b6b; --soft:#1d2840; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4}
-.wrap{max-width:560px;margin:0 auto;padding-block:16px 190px;
+.wrap{max-width:560px;margin:0 auto;padding-block:16px 260px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   display:flex;flex-direction:column;gap:14px}
 header h1{font-family:var(--display);font-size:30px;margin:0;letter-spacing:.01em;text-wrap:balance}
@@ -60,6 +60,7 @@ input.money{font-variant-numeric:tabular-nums}
 .btn{font:inherit;font-weight:600;font-size:16px;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
 .btn.go{background:var(--go);color:var(--go-fg);border-color:var(--go)}
 .btn:disabled{opacity:.5;cursor:default}
+.btn.caixa{font-family:var(--display);font-size:24px;letter-spacing:.04em;padding:18px}
 .msg{font-size:14px;padding:10px 12px;border-radius:8px;background:var(--soft)}
 .msg.bad{color:var(--bad)} .msg.ok{color:var(--go)} .msg.warn{color:var(--warn)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -86,7 +87,7 @@ input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--g
 <div class="wrap">
   <header>
     <h1>Venda IPHONE DF</h1>
-    <p>Preencha a venda e mande no WhatsApp com os comprovantes. A nota do cliente é feita pela gerência.</p>
+    <p>Preencha a venda e toque em <b>ENVIAR PRO CAIXA</b>. Para mandar por mensagem, use Copiar venda.</p>
   </header>
 
 
@@ -97,6 +98,7 @@ input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--g
       <label>Hora<input id="hora" type="time"></label>
     </div>
     <label>Vendedor<input id="vendedor" list="vendedores" autocomplete="off" placeholder="Seu nome"></label>
+    <label>Senha do caixa<span class="hint">só na primeira vez; fica salva neste celular</span><input id="senhaCaixa" type="password" autocomplete="off" placeholder="Senha para enviar pro caixa"></label>
     <datalist id="vendedores"><option value="MICHEL"><option value="SIDNEY"><option value="BB"></datalist>
   </section>
 
@@ -197,7 +199,6 @@ input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--g
   <section id="envio" hidden>
     <h2>Mandar a venda</h2>
     <p id="envioTit" style="margin:0;font-size:14px"></p>
-    <a id="whats" class="btn go" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Mandar no WhatsApp do Luciano</a>
     <button class="btn" id="copiar2" type="button">Copiar de novo</button>
     <textarea id="textoVenda" readonly rows="6" style="font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%"></textarea>
   </section>
@@ -214,8 +215,8 @@ input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--g
     </div>
     <div id="barMsg" class="msg bad" hidden></div>
     <div class="btns">
-      <button class="btn go" id="copiar" type="button" style="grid-column:1/-1">📲 Enviar venda no WhatsApp</button>
-      <a class="btn go" id="enviar" href="#" target="_blank" rel="noopener" hidden style="grid-column:1/-1;text-align:center;text-decoration:none">📲 Enviar venda no WhatsApp</a>
+      <button class="btn" id="copiar" type="button" style="grid-column:1/-1">📋 Copiar venda</button>
+      <button class="btn go caixa" id="caixa" type="button" style="grid-column:1/-1">🧾 ENVIAR PRO CAIXA</button>
       <button class="btn go" id="lancar" type="button" hidden>Lançar</button>
     </div>
   </div>
@@ -223,6 +224,7 @@ input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--g
 
 <script src="ocr/tesseract.min.js"></script>
 <script>
+const IA_URL_CAIXA="https://script.google.com/macros/s/AKfycbxo0kY8PV5kDR0iFf5ucxj2aIAbZE62yJKretrtdKVXr1OlGYDfe8uNOB-kZW08uhFDug/exec";
 const WHATS_DONO="5561999071525"; // WhatsApp da IPHONE DF: a venda vai direto para ele
 const SHEET_ID=""; // app dos vendedores não grava em planilha
 const SERVER="Google Sheets";
@@ -461,31 +463,46 @@ function copiarTexto(t){
   if(!ok){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>{});ok=true}}catch(e){}}
   return ok;
 }
-/* o botão do WhatsApp é um link normal: dentro do Claude é o próprio Claude que abre o link (window.open é bloqueado lá) */
 $("copiar2").addEventListener("click",()=>{const ta=$("textoVenda");const ok=copiarTexto(ta.value);ta.focus();ta.select();
-  $("envioTit").textContent=ok?"Copiado de novo! Cole no WhatsApp do Luciano.":"Segure o texto abaixo, toque em Selecionar tudo e Copiar."});
-/* Dentro do Claude, o toque num link é tratado pelo próprio Claude (o código do app não roda no toque).
-   Por isso o link do WhatsApp fica sempre pronto: com a venda completa aparece o botão-link (abre o WhatsApp com a mensagem);
-   faltando dado, aparece o botão comum, que mostra o que falta. */
-function atualizarEnvio(){
-  let err=null;try{err=validar()}catch(e){err="?"}
-  const a=$("enviar"),b=$("copiar");
-  if(!err){const t=textoWhats(),link="https://wa.me/"+WHATS_DONO+"?text="+encodeURIComponent(t);a.href=link;$("whats").href=link;$("textoVenda").value=t}
-  a.hidden=!!err; b.hidden=!err;
-}
-$("enviar").addEventListener("click",()=>{try{copiarTexto($("textoVenda").value)}catch(e){}});
-$("copiar").addEventListener("click",e=>{
+  $("envioTit").textContent=ok?"Copiado de novo!":"Segure o texto abaixo, toque em Selecionar tudo e Copiar."});
+function atualizarEnvio(){}
+$("copiar").addEventListener("click",()=>{
   const err=validar(); if(err){return show(err,"bad")}
   $("barMsg").hidden=true;
-  const t=textoWhats();
-  const ok=copiarTexto(t);
-  const box=$("envio");box.hidden=false;
-  $("whats").href="https://wa.me/"+WHATS_DONO+"?text="+encodeURIComponent(t);
+  const t=textoWhats(), ok=copiarTexto(t), box=$("envio"); box.hidden=false;
   $("textoVenda").value=t;
-  $("envioTit").textContent=ok?"Venda copiada! Toque no botão verde para abrir o WhatsApp do Luciano e mande os comprovantes junto.":"Use o botão verde abaixo para abrir o WhatsApp com a mensagem pronta. Ou segure o texto, toque em Selecionar tudo e Copiar.";
+  $("envioTit").textContent=ok?"Venda copiada! É só colar onde quiser.":"Segure o texto abaixo, toque em Selecionar tudo e Copiar.";
   if(!ok){const ta=$("textoVenda");setTimeout(()=>{ta.focus();ta.select()},300)}
-  box.scrollIntoView({block:"start",behavior:"smooth"});
+  show(ok?"Venda copiada!":"Não deu para copiar sozinho: copie o texto da caixa \"Mandar a venda\".",ok?"ok":"warn");
 });
+
+/* ---------- Enviar pro caixa: grava a venda na aba do dia da planilha CAIXA (script "Leitor Venda IPHONE DF" no Google) ---------- */
+let idVenda=Math.random().toString(36).slice(2)+Date.now().toString(36), caixaEnviado=false, caixaOcupado=false;
+try{const v=localStorage.getItem("senhaCaixa"); if(v) $("senhaCaixa").value=v}catch(e){}
+$("senhaCaixa").addEventListener("change",()=>{try{localStorage.setItem("senhaCaixa",$("senhaCaixa").value.trim())}catch(e){}});
+async function enviarCaixa(){
+  if(caixaOcupado) return;
+  if(caixaEnviado) return show("Esta venda já foi enviada pro caixa. Para outra venda, toque em Começar nova venda.","warn");
+  const err=validar(); if(err) return show(err,"bad");
+  const senha=$("senhaCaixa").value.trim();
+  if(!senha){show("Digite a senha do caixa (no topo, em Venda).","bad");$("senhaCaixa").focus();return}
+  const linhas=linhasPlanilha().map(l=>({ah:l.vals.slice(0,8),vend:l.vals[11],dest:l.vals[13]}));
+  const b=$("caixa"); caixaOcupado=true; b.disabled=true; b.textContent="Enviando pro caixa…";
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+    const r=await fetch(IA_URL_CAIXA,{method:"POST",body:JSON.stringify({acao:"caixa",senha,id:idVenda,data:$("data").value,linhas,imei:registrosImei()}),signal:ctl.signal});
+    clearTimeout(t); const j=await r.json();
+    if(j.erro==="senha"){show("Senha do caixa errada. Confira com o Luciano.","bad");return}
+    if(j.erro==="aba"){show(`A aba do dia (${j.aba}) ainda não existe na planilha. Peça para criarem a aba e toque de novo.`,"bad");return}
+    if(j.erro==="cheia"){show("A aba do dia está cheia (linhas 4 a 18). Avise o Luciano.","bad");return}
+    if(j.erro){show("Não foi possível enviar pro caixa: "+j.erro,"bad");return}
+    try{localStorage.setItem("senhaCaixa",senha)}catch(e){}
+    caixaEnviado=true; b.textContent="✅ ENVIADO PRO CAIXA";
+    show(`Venda lançada na aba ${j.aba}, linha ${j.linhas.join(", ")}.`+(j.repetida?" (já estava lançada)":""),"ok");
+  }catch(e){show("Sem resposta da planilha. Confira a internet e toque de novo (não lança em dobro).","bad")}
+  finally{caixaOcupado=false; if(!caixaEnviado){b.disabled=false;b.textContent="🧾 ENVIAR PRO CAIXA"}}
+}
+$("caixa").addEventListener("click",enviarCaixa);
 
 /* ---------- Linhas para a planilha (colunas A..N; K e M ficam com a fórmula) ---------- */
 function linhasPlanilha(){
@@ -544,8 +561,9 @@ async function lancar(){
 $("lancar").addEventListener("click",lancar);
 
 $("nova").addEventListener("click",()=>{
-  document.querySelectorAll(".wrap input").forEach(i=>{if(i.id!=="vendedor") i.value=""});
+  document.querySelectorAll(".wrap input").forEach(i=>{if(i.id!=="vendedor"&&i.id!=="senhaCaixa") i.value=""});
   setSeg("pago","nao");setSeg("up","nao");setSeg("dest","auto");setSeg("gar","1 ANO");limparAcessorios();$("trocaExtra").innerHTML="";$("fornSel")._set("");
+  idVenda=Math.random().toString(36).slice(2)+Date.now().toString(36);caixaEnviado=false;$("caixa").disabled=false;$("caixa").textContent="🧾 ENVIAR PRO CAIXA";
   lancado=false;$("lancar").disabled=false;$("lancar").textContent="Lançar na planilha";$("msg").hidden=true;$("envio").hidden=true;
   now();render();window.scrollTo({top:0});
 });
