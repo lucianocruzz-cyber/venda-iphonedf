@@ -122,7 +122,7 @@ input.lido{border-color:var(--go);box-shadow:0 0 0 2px color-mix(in srgb,var(--g
     <label id="fornOutro" hidden>Nome do outro fornecedor<input id="fornecedor" autocomplete="off" autocapitalize="characters" placeholder="Digite o nome do fornecedor"></label>
     <div id="pagoBox">
       <div class="qlabel">Já foi pago ao fornecedor do aparelho?</div>
-      <div class="seg" data-name="pago"><button type="button" data-v="sim">Sim</button><button type="button" data-v="nao" aria-pressed="true">Não</button></div>
+      <div class="seg" data-name="pago"><button type="button" data-v="sim">Sim</button><button type="button" data-v="nao">Não</button></div>
     </div>
   </section>
 
@@ -230,7 +230,7 @@ const SHEET_ID=""; // app dos vendedores não grava em planilha
 const SERVER="Google Sheets";
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=id=>document.getElementById(id);
-const state={pago:"nao",up:"nao",gar:"1 ANO",dest:"auto"};
+const state={pago:"",up:"nao",gar:"1 ANO",dest:"auto"};
 let mcp=null, busy=false, lancado=false;
 
 function num(s){
@@ -289,11 +289,11 @@ function addAcessorio(a){
     </div>
     <label>Fornecedor do acessório<select data-fs></select></label>
     <label data-fo hidden>Nome do outro fornecedor<input data-k="f" autocomplete="off" autocapitalize="characters" placeholder="Digite o nome do fornecedor"></label>
-    <div data-pgbox><div class="qlabel">Já foi pago a esse fornecedor?</div>${segHtml("acpg",[["sim","Sim"],["nao","Não"]],a.pg==="sim"?"sim":"nao")}</div>
+    <div data-pgbox><div class="qlabel">Já foi pago a esse fornecedor?</div>${segHtml("acpg",[["sim","Sim"],["nao","Não"]],a.pg==="sim"||a.pg==="nao"?a.pg:"")}</div>
     <div class="dest" data-dest></div>`;
   ["p","v","c"].forEach(k=>{if(a[k]!==undefined&&a[k]!=="")el.querySelector(`[data-k="${k}"]`).value=a[k]});
   ligarForn(el.querySelector("[data-fs]"),el.querySelector('[data-k="f"]'),el.querySelector("[data-fo]"),a.f||"LOJA");
-  el.dataset.pg=a.pg==="sim"?"sim":"nao";
+  el.dataset.pg=a.pg==="sim"||a.pg==="nao"?a.pg:"";
   el.querySelector("[data-rm]").addEventListener("click",()=>{el.remove();render()});
   el.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.dataset.pg=b.dataset.v;
     el.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));render()});
@@ -394,13 +394,15 @@ function validar(){
   if(!$("aparelho").value.trim()) return "Coloque qual aparelho foi vendido.";
   if(!$("fornecedor").value.trim()) return $("fornSel").value==="__OUTRO"?"Digite o nome do fornecedor do aparelho.":"Escolha o fornecedor do aparelho.";
   if(!c.custoAp&&!ehLoja()) return "Coloque o custo do aparelho.";
+  if(!ehLoja()&&state.pago!=="sim"&&state.pago!=="nao") return "Marque se o aparelho já foi pago ao fornecedor: Sim ou Não.";
   if(!c.total) return "Coloque como o cliente pagou (Pix, dinheiro, cartão ou troca).";
   if(state.up==="sim"&&(!$("upAparelho").value.trim()||!num($("upValor").value))) return "Preencha o aparelho recebido na troca e o valor dele.";
   if(state.up==="sim") for(const [i,t] of trocasExtra().entries()){if(!t.a||!t.v) return `Preencha o nome e o valor do ${i+2}º aparelho da troca.`;
     for(const x of [t.i1,t.i2]) if(x&&x.length!==15) return `O IMEI do ${i+2}º aparelho da troca precisa ter 15 dígitos (tem ${x.length}).`}
   if(c.cob&&!c.caiu) return "Preencha quanto caiu do cartão (cartão recebido).";
   if(c.caiu>c.cob) return "O cartão recebido não pode ser maior que o cartão cobrado.";
-  for(const a of c.acs){if(!a.p) return "Coloque o nome do produto em cada acessório.";if(!a.v&&!a.c) return `Coloque o valor de venda ou o custo do acessório ${a.p}.`;if(!a.f) return `Escolha o fornecedor do acessório ${a.p}.`}
+  for(const a of c.acs){if(!a.p) return "Coloque o nome do produto em cada acessório.";if(!a.v&&!a.c) return `Coloque o valor de venda ou o custo do acessório ${a.p}.`;if(!a.f) return `Escolha o fornecedor do acessório ${a.p}.`;
+    if(up(a.f)!=="LOJA"&&a.pg!=="sim"&&a.pg!=="nao") return `Marque se o acessório ${a.p} já foi pago ao fornecedor: Sim ou Não.`}
   if(c.acV>c.total) return "Os acessórios somam mais do que o cliente pagou. Confira os valores.";
   const imeis=["imei1","imei2"].concat(state.up==="sim"?["upImei1","upImei2"]:[]);
   for(const id of imeis){const v=dig(id); if(v&&v.length!==15) return `O ${id.includes("up")?"IMEI do aparelho da troca":"IMEI"} precisa ter 15 dígitos (tem ${v.length}).`}
@@ -568,7 +570,7 @@ $("lancar").addEventListener("click",lancar);
 
 $("nova").addEventListener("click",()=>{
   document.querySelectorAll(".wrap input").forEach(i=>{if(i.id!=="vendedor"&&i.id!=="senhaCaixa") i.value=""});
-  setSeg("pago","nao");setSeg("up","nao");setSeg("dest","auto");setSeg("gar","1 ANO");limparAcessorios();$("trocaExtra").innerHTML="";$("fornSel")._set("");
+  setSeg("pago","");setSeg("up","nao");setSeg("dest","auto");setSeg("gar","1 ANO");limparAcessorios();$("trocaExtra").innerHTML="";$("fornSel")._set("");
   idVenda=Math.random().toString(36).slice(2)+Date.now().toString(36);caixaEnviado=false;caixaEnviadoJSON="";$("caixa").disabled=false;$("caixa").textContent="🧾 ENVIAR PRO CAIXA";
   lancado=false;$("lancar").disabled=false;$("lancar").textContent="Lançar na planilha";$("msg").hidden=true;$("envio").hidden=true;
   now();render();window.scrollTo({top:0});
